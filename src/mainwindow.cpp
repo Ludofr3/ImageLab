@@ -38,7 +38,7 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow() {}
 
 void MainWindow::importFile() {
-    QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), "", tr("Image (*.png *.jpg *bmp)"));
+    QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), "", tr("Image (*.png *.jpg *.bmp *.svg)"));
 
     if (!fileName.isEmpty()) {
         QPixmap pixmap(fileName);
