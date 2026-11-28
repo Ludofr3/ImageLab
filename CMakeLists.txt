@@ -9,7 +9,11 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 qt_standard_project_setup()
 qt_add_executable(imagelab 
   src/main.cpp
+  src/mainwindow.cpp
+  include/mainwindow.hpp
 )
+
+target_include_directories(imagelab PRIVATE include)
 
 target_link_libraries(imagelab
   PRIVATE
