@@ -3,6 +3,9 @@
 #include <QMainWindow>
 #include <QLabel>
 
+#include <QGraphicsScene>
+#include <QLayout>
+
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -12,9 +15,10 @@ public:
 private slots:
 
   void importFile();
-  void increment();
 
 private:
-  QLabel *tag;
-  int count = 0;
+  QLabel *imageLabel;
+  QVBoxLayout *layout;
+
+
 };
