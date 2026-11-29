@@ -1,5 +1,7 @@
 #include "main_window.hpp"
 
+#include <iostream>
+
 #include <QAction>
 #include <QMenu>
 #include <QMenuBar>
@@ -9,6 +11,7 @@
 #include <QWidget>
 
 #include <QFileDialog>
+#include <QDir>
 #include <QPixmap>
 #include <QGraphicsView>
 
@@ -36,16 +39,24 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow() {}
 
+// TODO: Modify multi import,  maybe using QStackedWidget
 void MainWindow::importFile() {
-   QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), "", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
+   QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), QDir::homePath() + "/Downloads", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
 
     if (!fileName.isEmpty()) {
         QPixmap pixmap(fileName);
         if (!pixmap.isNull()) {
-            qLblImg = new LabelImage(fileName);
+            LabelImage *qLblImg = new LabelImage(fileName);
             qLblImg->setPixmap(pixmap);
+            if (!images.isEmpty()) {
+                LabelImage *oldImg = images.back(); 
+                layout->replaceWidget(oldImg, qLblImg);
+                oldImg->hide();
+            } else {
+                layout->addWidget(qLblImg, Qt::AlignCenter);
+            }
             //imageLabel->setScaledContents(true);
-            layout->addWidget(qLblImg, Qt::AlignCenter);
+            images << qLblImg;
         }
     }
 }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include <QMainWindow>
 #include <QLabel>
 
@@ -19,7 +21,8 @@ private slots:
   void importFile();
 
 private:
-  LabelImage *qLblImg;
+  QVector<LabelImage*> images;
+  //LabelImage *qLblImg;
   QVBoxLayout *layout;
 
 
