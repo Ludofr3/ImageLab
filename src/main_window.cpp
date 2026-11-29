@@ -1,4 +1,4 @@
-#include "mainwindow.hpp"
+#include "main_window.hpp"
 
 #include <QAction>
 #include <QMenu>
@@ -19,7 +19,6 @@ MainWindow::MainWindow(QWidget *parent)
 {
     auto *content = new QWidget(this);
 
-    imageLabel = new QLabel(content);
     layout = new QVBoxLayout(content);
 
     setCentralWidget(content);
@@ -38,14 +37,15 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow() {}
 
 void MainWindow::importFile() {
-    QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), "", tr("Image (*.png *.jpg *.bmp *.svg)"));
+   QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), "", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
 
     if (!fileName.isEmpty()) {
         QPixmap pixmap(fileName);
         if (!pixmap.isNull()) {
-            imageLabel->setPixmap(pixmap);
-            imageLabel->setScaledContents(true);
-            layout->addWidget(imageLabel);
+            qLblImg = new LabelImage(fileName);
+            qLblImg->setPixmap(pixmap);
+            //imageLabel->setScaledContents(true);
+            layout->addWidget(qLblImg, Qt::AlignCenter);
         }
     }
 }

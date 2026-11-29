@@ -6,6 +6,8 @@
 #include <QGraphicsScene>
 #include <QLayout>
 
+#include "label_image.hpp"
+
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -17,7 +19,7 @@ private slots:
   void importFile();
 
 private:
-  QLabel *imageLabel;
+  LabelImage *qLblImg;
   QVBoxLayout *layout;
 
 
