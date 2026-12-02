@@ -11,8 +11,10 @@ qt_add_executable(imagelab
   src/main.cpp
   src/main_window.cpp
   src/label_image.cpp
+  src/my_graphics_view.cpp
   include/main_window.hpp
   include/label_image.hpp
+  include/my_graphics_view.hpp
 )
 
 target_include_directories(imagelab PRIVATE include)

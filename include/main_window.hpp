@@ -1,14 +1,8 @@
 #pragma once
 
-#include <vector>
-
 #include <QMainWindow>
-#include <QLabel>
 
-#include <QGraphicsScene>
-#include <QLayout>
-
-#include "label_image.hpp"
+#include "my_graphics_view.hpp"
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -18,12 +12,8 @@ public:
 
 private slots:
 
-  void importFile();
+  bool importFile();
 
 private:
-  QVector<LabelImage*> images;
-  //LabelImage *qLblImg;
-  QVBoxLayout *layout;
-
-
+  MyGraphicsView *view;
 };
