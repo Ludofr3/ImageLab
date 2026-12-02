@@ -1,4 +1,5 @@
 #include "main_window.hpp"
+#include "my_menu.hpp"
 
 #include <iostream>
 
@@ -23,30 +24,20 @@ MainWindow::MainWindow(QWidget *parent)
     view = new MyGraphicsView(this);
     setCentralWidget(view);
 
-    QMenu *fileMenu = menuBar()->addMenu("&File");
-
-    QAction *importAction = fileMenu->addAction("&Import");
-    QAction *exitAction = fileMenu->addAction("&Exit");
-    
-    connect(importAction, &QAction::triggered, this, &MainWindow::importFile);
-    connect(exitAction, &QAction::triggered, this, &QWidget::close);
-
+    m_menu = new MyMenu(this);
+    menuBar()->addMenu(m_menu);
    
-    QToolBar *toolbar = addToolBar("Toolbar");
-    
-    QAction *rotateAction = new QAction("Rotate", this);
+    connect(m_menu, &MyMenu::importRequested,
+        this, &MainWindow::importFile);
 
-    toolbar->addAction(rotateAction);
+    toolbar = new MyToolBar(view, this);
+    addToolBar(toolbar);
     
-    toolbar->addSeparator();
-    
-
     statusBar()->showMessage("Ready");
   }
 
 MainWindow::~MainWindow() {}
 
-// TODO: Modify multi import,  maybe using QStackedWidget
 bool MainWindow::importFile() {
    QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), QDir::homePath() + "/Downloads", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
 

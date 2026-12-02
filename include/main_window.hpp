@@ -3,6 +3,8 @@
 #include <QMainWindow>
 
 #include "my_graphics_view.hpp"
+#include "my_menu.hpp"
+#include "my_tool_bar.hpp"
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -16,4 +18,6 @@ private slots:
 
 private:
   MyGraphicsView *view;
+  MyMenu *m_menu;
+  MyToolBar *toolbar;
 };

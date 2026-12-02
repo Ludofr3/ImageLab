@@ -20,7 +20,13 @@ bool MyGraphicsView::loadImage(const QString &fileName) {
     m_scene->clear();
     m_scene->addPixmap(QPixmap::fromImage(m_img));
     m_scene->setSceneRect(m_img.rect());
-    
+
     fitInView(m_scene->sceneRect(), Qt::KeepAspectRatio);
     return true;
+}
+
+void MyGraphicsView::rotateImage() {
+    QTransform rotate;
+    rotate.rotate(90);
+    setTransform(rotate * transform());
 }
