@@ -30,7 +30,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y qt6-base-dev qt6-qpa-plugins qt6-svg-plugins dpkg-dev
+          sudo apt-get install -y qt6-base-dev qt6-qpa-plugins libqt6svg6 dpkg-dev
       - if: runner.os == 'Windows'
         uses: jurplel/install-qt-action@v4
         with:
