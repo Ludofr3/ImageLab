@@ -10,5 +10,6 @@ public:
 
 signals:
   void importRequested();
-  void exportRequested();
+  void saveAsRequested();
+  void saveRequested();
 };

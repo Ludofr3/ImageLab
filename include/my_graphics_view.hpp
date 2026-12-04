@@ -11,7 +11,7 @@ public:
     ~MyGraphicsView();
 
     bool loadImage(const QString &fileName);
-    bool exportImage(const QString &fileName);
+    bool saveAs(const QString &fileName);
 
     void rotateImage(int angle);
     void flipImage(bool horizontal);

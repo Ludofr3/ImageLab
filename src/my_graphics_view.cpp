@@ -27,7 +27,7 @@ bool MyGraphicsView::loadImage(const QString &fileName) {
     return true;
 }
 
-bool MyGraphicsView::exportImage(const QString &fileName) {
+bool MyGraphicsView::saveAs(const QString &fileName) {
     if (m_transformedImg.isNull()) {
         return false;
     }
