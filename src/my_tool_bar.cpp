@@ -12,6 +12,15 @@ MyToolBar::MyToolBar(MyGraphicsView *view,QWidget *parent) : QToolBar(tr("Toolba
         view->rotateImage(90);
     });
 
+    QAction *flipHorizontalAction = addAction(QIcon(":icons/flip-horizontal.svg"), tr("Flip Horizontal"));
+    connect(flipHorizontalAction, &QAction::triggered, view, [view]() {
+        view->flipImage(true);
+    });
+
+    QAction *flipVerticalAction = addAction(QIcon(":icons/flip-vertical.svg"), tr("Flip Vertical"));
+    connect(flipVerticalAction, &QAction::triggered, view, [view]() {
+        view->flipImage(false);
+    });
 }
 
 MyToolBar::~MyToolBar() {}      

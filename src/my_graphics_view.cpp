@@ -30,3 +30,13 @@ void MyGraphicsView::rotateImage(int angle) {
     rotate.rotate(angle);
     setTransform(rotate * transform());
 }
+
+void MyGraphicsView::flipImage(bool horizontal) {
+    QTransform flip;
+    if (horizontal) {
+        flip.scale(-1, 1);
+    } else {
+        flip.scale(1, -1);
+    }
+    setTransform(flip * transform());
+}
