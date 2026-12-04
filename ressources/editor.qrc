@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="crop.svg">icons/phosphor/crop.svg</file>
+        <file alias="rotate-left.svg">icons/phosphor/arrow-left.svg</file>
+        <file alias="rotate-right.svg">icons/phosphor/arrow-right.svg</file>
+        <file alias="flip-vertical.svg">icons/phosphor/flip-vertical.svg</file>
+        <file alias="flip-horizontal.svg">icons/phosphor/flip-horizontal.svg</file>
+        <file alias="import.svg">icons/phosphor/arrow-line-down.svg</file>
+        <file alias="export.svg">icons/phosphor/arrow-line-up.svg</file>
+    </qresource>
+</RCC>

@@ -2,10 +2,16 @@
 
 MyToolBar::MyToolBar(MyGraphicsView *view,QWidget *parent) : QToolBar(tr("Toolbar"), parent)
 {
-    addSeparator();
+    QAction *rotateLeftAction = addAction(QIcon(":icons/rotate-left.svg"), tr("Rotate Left"));
+    connect(rotateLeftAction, &QAction::triggered, view, [view]() {
+        view->rotateImage(-90);
+    });
 
-    QAction *rotateAction = addAction("Rotate");
-    connect(rotateAction, &QAction::triggered, view, &MyGraphicsView::rotateImage);
+    QAction *rotateRightAction = addAction(QIcon(":icons/rotate-right.svg"), tr("Rotate Right"));
+    connect(rotateRightAction, &QAction::triggered, view, [view]() {
+        view->rotateImage(90);
+    });
+
 }
 
-MyToolBar::~MyToolBar() {}
+MyToolBar::~MyToolBar() {}      

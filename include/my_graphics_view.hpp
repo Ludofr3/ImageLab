@@ -10,7 +10,7 @@ public:
     ~MyGraphicsView();
 
     bool loadImage(const QString &fileName);
-    void rotateImage();
+    void rotateImage(int angle);
 private:
     QGraphicsScene *m_scene;
     QImage m_img;

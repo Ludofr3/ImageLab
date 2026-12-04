@@ -25,8 +25,8 @@ bool MyGraphicsView::loadImage(const QString &fileName) {
     return true;
 }
 
-void MyGraphicsView::rotateImage() {
+void MyGraphicsView::rotateImage(int angle) {
     QTransform rotate;
-    rotate.rotate(90);
+    rotate.rotate(angle);
     setTransform(rotate * transform());
 }
