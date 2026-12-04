@@ -21,5 +21,5 @@ private:
   MyGraphicsView *view;
   MyMenu *m_menu;
   MyToolBar *toolbar;
-  QString *m_currentFilePath;
+  QString m_currentFilePath;
 };
