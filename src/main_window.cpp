@@ -30,6 +30,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_menu, &MyMenu::importRequested,
         this, &MainWindow::importFile);
 
+    connect(m_menu, &MyMenu::exportRequested,
+        this, &MainWindow::exportFile);
+
     toolbar = new MyToolBar(view, this);
     addToolBar(toolbar);
     
@@ -39,11 +42,22 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow() {}
 
 bool MainWindow::importFile() {
-   QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), QDir::homePath() + "/Downloads", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
+  QString fileName = QFileDialog::getOpenFileName(this, tr("Open Image"), QDir::homePath() + "/Downloads", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
+
+  if (!fileName.isEmpty()) {
+    m_currentFilePath = &fileName;
+    return view->loadImage(fileName);
+  }
+  return false;
+}
+
+bool MainWindow::exportFile() {
+    QString fileName = QFileDialog::getSaveFileName(this, tr("Save Image"), QDir::homePath() + "/Downloads", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
 
     if (!fileName.isEmpty()) {
-      return view->loadImage(fileName);
+        printf("Exporting image to: %s\n", fileName.toStdString().c_str());
+        return view->exportImage(fileName);
     }
-  return false;
+    return false;
 }
 

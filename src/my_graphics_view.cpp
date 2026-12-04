@@ -12,23 +12,34 @@ MyGraphicsView::~MyGraphicsView() {
 }
 
 bool MyGraphicsView::loadImage(const QString &fileName) {
-    m_img.load(fileName);
-    if (m_img.isNull()) {
+    m_originalImg.load(fileName);
+    if (m_originalImg.isNull()) {
         return false;
     }
 
+    m_transformedImg = m_originalImg;
+    
     m_scene->clear();
-    m_scene->addPixmap(QPixmap::fromImage(m_img));
-    m_scene->setSceneRect(m_img.rect());
+    m_imgItem = m_scene->addPixmap(QPixmap::fromImage(m_originalImg));
+    m_scene->setSceneRect(m_imgItem->boundingRect());
 
     fitInView(m_scene->sceneRect(), Qt::KeepAspectRatio);
     return true;
 }
 
+bool MyGraphicsView::exportImage(const QString &fileName) {
+    if (m_transformedImg.isNull()) {
+        return false;
+    }
+    return m_transformedImg.save(fileName);
+}
+
+//FIXME - Image not centered after rotation or flip
 void MyGraphicsView::rotateImage(int angle) {
     QTransform rotate;
     rotate.rotate(angle);
-    setTransform(rotate * transform());
+    m_transformedImg = m_transformedImg.transformed(rotate, Qt::SmoothTransformation);
+    m_imgItem->setPixmap(QPixmap::fromImage(m_transformedImg));
 }
 
 void MyGraphicsView::flipImage(bool horizontal) {
@@ -38,5 +49,6 @@ void MyGraphicsView::flipImage(bool horizontal) {
     } else {
         flip.scale(1, -1);
     }
-    setTransform(flip * transform());
+    m_transformedImg = m_transformedImg.transformed(flip, Qt::SmoothTransformation);
+    m_imgItem->setPixmap(QPixmap::fromImage(m_transformedImg));
 }

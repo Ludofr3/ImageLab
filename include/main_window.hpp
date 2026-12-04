@@ -15,9 +15,11 @@ public:
 private slots:
 
   bool importFile();
+  bool exportFile();
 
 private:
   MyGraphicsView *view;
   MyMenu *m_menu;
   MyToolBar *toolbar;
+  QString *m_currentFilePath;
 };
