@@ -3,8 +3,10 @@ project(ImageLab VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_AUTORCC ON)
+
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Gui)
 
@@ -40,4 +42,42 @@ target_compile_options(imagelab PRIVATE
   -Wextra
 )
 
+include(CTest)
 
+if(BUILD_TESTING)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+
+    function(add_imagelab_test test_name)
+        qt_add_executable(${test_name} ${ARGN})
+        target_include_directories(${test_name} PRIVATE include)
+        target_link_libraries(${test_name} PRIVATE
+            Qt6::Widgets
+            Qt6::Gui
+            Qt6::Test
+        )
+        add_test(NAME ${test_name} COMMAND ${test_name})
+        set_tests_properties(${test_name} PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        )
+    endfunction()
+
+    add_imagelab_test(tst_view
+        tests/tst_view.cpp
+        src/my_graphics_view.cpp
+        include/my_graphics_view.hpp
+    )
+
+    add_imagelab_test(tst_menu
+        tests/tst_menu.cpp
+        src/my_menu.cpp
+        include/my_menu.hpp
+    )
+
+    add_imagelab_test(tst_toolbar
+        tests/tst_toolbar.cpp
+        src/my_tool_bar.cpp
+        src/my_graphics_view.cpp
+        include/my_tool_bar.hpp
+        include/my_graphics_view.hpp
+    )
+endif()

@@ -18,7 +18,7 @@ public:
 
 private:
     QGraphicsScene *m_scene;
-    QGraphicsPixmapItem *m_imgItem;
+    QGraphicsPixmapItem *m_imgItem = nullptr;
     QImage m_originalImg;
     QImage m_transformedImg;
 };
