@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
-project(ImageLab VERSION 0.1 LANGUAGES CXX)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" IMAGELAB_VERSION LIMIT_COUNT 1)
+project(ImageLab VERSION ${IMAGELAB_VERSION} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,7 +50,7 @@ if(BUILD_TESTING)
 
     function(add_imagelab_test test_name)
         qt_add_executable(${test_name} ${ARGN})
-        target_include_directories(${test_name} PRIVATE include)
+        target_include_directories(${test_name} PRIVATE include tests)
         target_link_libraries(${test_name} PRIVATE
             Qt6::Widgets
             Qt6::Gui
@@ -81,3 +82,5 @@ if(BUILD_TESTING)
         include/my_graphics_view.hpp
     )
 endif()
+
+include(cmake/Packaging.cmake)

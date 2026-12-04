@@ -1,0 +1,98 @@
+name: ImageLab
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Tests et paquets (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier la version
+        shell: bash
+        run: |
+          version=$(cat VERSION | tr -d '\r\n')
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" == "v$version" ]] || { echo "Tag attendu : v$version"; exit 1; }
+          fi
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qt6-base-dev qt6-qpa-plugins qt6-svg-plugins dpkg-dev
+      - if: runner.os == 'Windows'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y }
+      
+      - name: Configurer
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Compiler
+        run: cmake --build build --config Release --parallel 2
+      - name: Exécuter les suites Qt
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      
+      - name: Créer le ZIP
+        working-directory: build
+        run: cpack -C Release -G ZIP -B ../dist
+
+      - name: Créer le paquet Linux
+        if: runner.os == 'Linux'
+        working-directory: build
+        run: cpack -C Release -G DEB -B ../dist
+      
+      - name: Créer l'installeur Windows
+        if: runner.os == 'Windows'
+        working-directory: build
+        run: cpack -C Release -G NSIS -B ../dist
+  
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.os }}
+          path: |
+            dist/*.deb
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: dist
+      - name: Publier la version testée
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="RELEASE-NOTES-$GITHUB_REF_NAME.md"
+          python3 ../scripts/release_notes.py "$GITHUB_REF_NAME" "$notes"
+          sha256sum *.deb *.exe *.zip > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$notes" --title "ImageLab $GITHUB_REF_NAME" *.deb *.exe *.zip SHA256SUMS "$notes"
