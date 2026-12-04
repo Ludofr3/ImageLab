@@ -38,10 +38,11 @@ target_sources(imagelab PRIVATE
   ressources/editor.qrc
 )
 
-target_compile_options(imagelab PRIVATE
-  -Wall
-  -Wextra
-)
+if(MSVC)
+    target_compile_options(imagelab PRIVATE /W4)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+    target_compile_options(imagelab PRIVATE -Wall -Wextra)
+endif()
 
 include(CTest)
 
