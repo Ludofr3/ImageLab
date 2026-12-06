@@ -34,12 +34,12 @@ bool MyGraphicsView::saveAs(const QString &fileName) {
     return m_transformedImg.save(fileName);
 }
 
-//FIXME - Image not centered after rotation or flip
 void MyGraphicsView::rotateImage(int angle) {
     QTransform rotate;
     rotate.rotate(angle);
     m_transformedImg = m_transformedImg.transformed(rotate, Qt::SmoothTransformation);
     m_imgItem->setPixmap(QPixmap::fromImage(m_transformedImg));
+    m_scene->setSceneRect(m_imgItem->boundingRect());
 }
 
 void MyGraphicsView::flipImage(bool horizontal) {
@@ -51,4 +51,6 @@ void MyGraphicsView::flipImage(bool horizontal) {
     }
     m_transformedImg = m_transformedImg.transformed(flip, Qt::SmoothTransformation);
     m_imgItem->setPixmap(QPixmap::fromImage(m_transformedImg));
+    m_scene->setSceneRect(m_imgItem->boundingRect());
 }
+
