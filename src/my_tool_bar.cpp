@@ -21,6 +21,11 @@ MyToolBar::MyToolBar(MyGraphicsView *view,QWidget *parent) : QToolBar(tr("Toolba
     connect(flipVerticalAction, &QAction::triggered, view, [view]() {
         view->flipImage(false);
     });
+
+    QAction *cropAction = addAction(QIcon(":icons/crop.svg"), tr("Crop"));
+    connect(cropAction, &QAction::triggered, view, [view]() {
+        view->cropImage();
+    });
 }
 
 MyToolBar::~MyToolBar() {}      

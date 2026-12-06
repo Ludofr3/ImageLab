@@ -16,6 +16,7 @@ public:
     void rotateImage(int angle);
     void flipImage(bool horizontal);
 
+    void cropImage();
 private:
     QGraphicsScene *m_scene;
     QGraphicsPixmapItem *m_imgItem = nullptr;

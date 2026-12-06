@@ -1,4 +1,5 @@
 #include "my_graphics_view.hpp"
+#include "resizable_rect.hpp"
 
 MyGraphicsView::MyGraphicsView(QWidget *parent)
     : QGraphicsView(parent),
@@ -35,6 +36,9 @@ bool MyGraphicsView::saveAs(const QString &fileName) {
 }
 
 void MyGraphicsView::rotateImage(int angle) {
+    if (m_transformedImg.isNull()) {
+        return;
+    }
     QTransform rotate;
     rotate.rotate(angle);
     m_transformedImg = m_transformedImg.transformed(rotate, Qt::SmoothTransformation);
@@ -43,6 +47,9 @@ void MyGraphicsView::rotateImage(int angle) {
 }
 
 void MyGraphicsView::flipImage(bool horizontal) {
+    if (m_transformedImg.isNull()) {
+        return;
+    }
     QTransform flip;
     if (horizontal) {
         flip.scale(-1, 1);
@@ -54,3 +61,11 @@ void MyGraphicsView::flipImage(bool horizontal) {
     m_scene->setSceneRect(m_imgItem->boundingRect());
 }
 
+void MyGraphicsView::cropImage() {
+    if (m_transformedImg.isNull()) {
+        return;
+    }
+    ResizableRect *rect = new ResizableRect(m_imgItem->boundingRect(), m_imgItem);
+    m_scene->addItem(rect);
+    return; // FIXME: Placeholder for future implementation
+}

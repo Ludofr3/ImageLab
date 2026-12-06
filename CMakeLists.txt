@@ -25,6 +25,7 @@ qt_add_executable(imagelab
   include/my_graphics_view.hpp
   include/my_menu.hpp
   include/my_tool_bar.hpp
+  include/resizable_rect.hpp
 )
 
 target_include_directories(imagelab PRIVATE include)
