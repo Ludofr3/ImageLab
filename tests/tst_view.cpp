@@ -48,6 +48,40 @@ private slots:
         QVERIFY(pixmapItem);
         QCOMPARE(pixmapItem->pixmap().size(), QSize(3, 2));
     }
+
+    void applyCropUsesSelection()
+    {
+        QTemporaryDir dir;
+        const QString path = TestTools::createImage(dir, "input.png", QSize(100, 80));
+        QVERIFY(!path.isEmpty());
+
+        MyGraphicsView view;
+        QVERIFY(view.loadImage(path));
+        QVERIFY(view.startCropImage());
+        view.applyCrop();
+        QCOMPARE(view.scene()->items().size(), 1);
+
+        const QString outputPath = dir.filePath("cropped.png");
+        QVERIFY(view.saveAs(outputPath));
+        QCOMPARE(QImage(outputPath).size(), QSize(80, 64));
+    }
+
+    void cancelCropKeepsOriginalImage()
+    {
+        QTemporaryDir dir;
+        const QString path = TestTools::createImage(dir, "input.png", QSize(100, 80));
+        QVERIFY(!path.isEmpty());
+
+        MyGraphicsView view;
+        QVERIFY(view.loadImage(path));
+        QVERIFY(view.startCropImage());
+        view.rejectCrop();
+        QCOMPARE(view.scene()->items().size(), 1);
+
+        const QString outputPath = dir.filePath("unchanged.png");
+        QVERIFY(view.saveAs(outputPath));
+        QCOMPARE(QImage(outputPath).size(), QSize(100, 80));
+    }
 };
 
 QTEST_MAIN(ViewTest)

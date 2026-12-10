@@ -6,6 +6,8 @@
 #include "my_menu.hpp"
 #include "my_tool_bar.hpp"
 
+class QWidget;
+
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -18,10 +20,15 @@ private slots:
   bool saveAs();
   bool save();
 
+  void onCropRequested();
+
 private:
   MyGraphicsView *view;
   MyMenu *m_menu;
   MyToolBar *toolbar;
+  QWidget *m_cropControls;
   QString m_currentFilePath;
   QString originalFilePath;
+
+  void finishCropUi();
 };

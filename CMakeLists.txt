@@ -70,6 +70,18 @@ if(BUILD_TESTING)
         include/my_graphics_view.hpp
     )
 
+    add_imagelab_test(tst_main_window
+        tests/tst_main_window.cpp
+        src/main_window.cpp
+        src/my_graphics_view.cpp
+        src/my_menu.cpp
+        src/my_tool_bar.cpp
+        include/main_window.hpp
+        include/my_graphics_view.hpp
+        include/my_menu.hpp
+        include/my_tool_bar.hpp
+    )
+
     add_imagelab_test(tst_menu
         tests/tst_menu.cpp
         src/my_menu.cpp

@@ -1,6 +1,6 @@
 #include "my_tool_bar.hpp"
 
-MyToolBar::MyToolBar(MyGraphicsView *view,QWidget *parent) : QToolBar(tr("Toolbar"), parent)
+MyToolBar::MyToolBar(MyGraphicsView *view, QWidget *parent) : QToolBar(tr("Toolbar"), parent)
 {
     QAction *rotateLeftAction = addAction(QIcon(":icons/rotate-left.svg"), tr("Rotate Left"));
     connect(rotateLeftAction, &QAction::triggered, view, [view]() {
@@ -22,9 +22,9 @@ MyToolBar::MyToolBar(MyGraphicsView *view,QWidget *parent) : QToolBar(tr("Toolba
         view->flipImage(false);
     });
 
-    QAction *cropAction = addAction(QIcon(":icons/crop.svg"), tr("Crop"));
-    connect(cropAction, &QAction::triggered, view, [view]() {
-        view->cropImage();
+    QAction *cropAction = addAction(QIcon(":/icons/crop.svg"), tr("Crop"));
+    connect(cropAction, &QAction::triggered, this, [this] {
+        emit cropRequested();
     });
 }
 

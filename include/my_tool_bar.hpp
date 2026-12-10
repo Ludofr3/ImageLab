@@ -11,6 +11,7 @@ public:
     explicit MyToolBar(MyGraphicsView *view, QWidget *parent = nullptr);
     ~MyToolBar();
 
-
+signals:
+    void cropRequested();
 
 };

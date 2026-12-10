@@ -1,22 +1,15 @@
 #include "main_window.hpp"
 #include "my_menu.hpp"
 
-#include <iostream>
-
-#include <QAction>
-#include <QMenu>
 #include <QMenuBar>
-#include <QPushButton>
 #include <QStatusBar>
-#include <QVBoxLayout>
-#include <QWidget>
-
+#include <QDialogButtonBox>
+#include <QHBoxLayout>
 #include <QFileDialog>
 #include <QDir>
-#include <QPixmap>
+#include <QPushButton>
+#include <QWidget>
 
-#include <QBuffer>
-#include <QToolBar>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -38,7 +31,32 @@ MainWindow::MainWindow(QWidget *parent)
     
     toolbar = new MyToolBar(view, this);
     addToolBar(toolbar);
-    
+
+    connect(toolbar, &MyToolBar::cropRequested,
+        this, &MainWindow::onCropRequested);
+
+    m_cropControls = new QWidget(statusBar());
+    m_cropControls->setObjectName("cropControls");
+    auto *cropLayout = new QHBoxLayout(m_cropControls);
+    cropLayout->setContentsMargins(6, 0, 6, 0);
+    cropLayout->addStretch();
+    auto *cropButtons = new QDialogButtonBox(
+        QDialogButtonBox::Apply | QDialogButtonBox::Cancel, m_cropControls);
+    cropLayout->addWidget(cropButtons);
+    statusBar()->addWidget(m_cropControls, 1);
+    m_cropControls->hide();
+
+    connect(cropButtons->button(QDialogButtonBox::Apply), &QPushButton::clicked,
+        this, [this] {
+            view->applyCrop();
+            finishCropUi();
+        });
+    connect(cropButtons->button(QDialogButtonBox::Cancel), &QPushButton::clicked,
+        this, [this] {
+            view->rejectCrop();
+            finishCropUi();
+        });
+
     statusBar()->showMessage("Ready");
   }
 
@@ -48,7 +66,11 @@ bool MainWindow::importFile() {
   originalFilePath = QFileDialog::getOpenFileName(this, tr("Open Image"), QDir::homePath() + "/Downloads", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
 
   if (!originalFilePath.isEmpty()) {
-    return view->loadImage(originalFilePath);
+    const bool loaded = view->loadImage(originalFilePath);
+    if (loaded) {
+        finishCropUi();
+    }
+    return loaded;
   }
   return false;
 }
@@ -69,4 +91,16 @@ bool MainWindow::save() {
     } else {
         return view->saveAs(m_currentFilePath);
     }
+}
+
+void MainWindow::onCropRequested() {
+    if (view->startCropImage()) {
+        statusBar()->clearMessage();
+        m_cropControls->show();
+    }
+}
+
+void MainWindow::finishCropUi() {
+    m_cropControls->hide();
+    statusBar()->showMessage("Ready");
 }

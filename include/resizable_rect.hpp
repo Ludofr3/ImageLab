@@ -52,6 +52,8 @@ public:
                   QGraphicsItem *parent = nullptr)
         : QGraphicsRectItem(r.normalized(), parent) {
         setFlag(ItemIsSelectable);
+        setFlag(ItemIsMovable);
+        setFlag(ItemSendsGeometryChanges);
         setAcceptHoverEvents(true);
         setBrush(Qt::NoBrush);
         setPen(QPen(Qt::black, 10));
@@ -114,6 +116,20 @@ protected:
         QGraphicsRectItem::mousePressEvent(event);
     }
 
+    QVariant itemChange(GraphicsItemChange change, const QVariant &value) override {
+        if (change == ItemPositionChange && parentItem()) {
+            const QPointF requestedPosition = value.toPointF();
+            const QRectF bounds = parentItem()->boundingRect();
+            const QRectF selection = rect();
+            return QPointF(
+                std::clamp(requestedPosition.x(), bounds.left() - selection.left(),
+                           bounds.right() - selection.right()),
+                std::clamp(requestedPosition.y(), bounds.top() - selection.top(),
+                           bounds.bottom() - selection.bottom()));
+        }
+        return QGraphicsRectItem::itemChange(change, value);
+    }
+
     void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override {
         if (!edges || !event->buttons().testFlag(Qt::LeftButton)) {
             QGraphicsRectItem::mouseMoveEvent(event);
@@ -122,14 +138,23 @@ protected:
 
         const QPointF delta = event->pos() - press;
         QRectF r = initial;
+        const QRectF bounds = parentItem()
+            ? parentItem()->boundingRect().translated(-pos())
+            : initial;
+        const qreal minWidth = std::min(minimum, bounds.width());
+        const qreal minHeight = std::min(minimum, bounds.height());
         if (edges & Qt::LeftEdge)
-            r.setLeft(std::min(initial.left() + delta.x(), initial.right() - minimum));
+            r.setLeft(std::clamp(initial.left() + delta.x(), bounds.left(),
+                                 initial.right() - minWidth));
         if (edges & Qt::RightEdge)
-            r.setRight(std::max(initial.right() + delta.x(), initial.left() + minimum));
+            r.setRight(std::clamp(initial.right() + delta.x(),
+                                  initial.left() + minWidth, bounds.right()));
         if (edges & Qt::TopEdge)
-            r.setTop(std::min(initial.top() + delta.y(), initial.bottom() - minimum));
+            r.setTop(std::clamp(initial.top() + delta.y(), bounds.top(),
+                                initial.bottom() - minHeight));
         if (edges & Qt::BottomEdge)
-            r.setBottom(std::max(initial.bottom() + delta.y(), initial.top() + minimum));
+            r.setBottom(std::clamp(initial.bottom() + delta.y(),
+                                   initial.top() + minHeight, bounds.bottom()));
         setRect(r);
         event->accept();
     }

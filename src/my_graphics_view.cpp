@@ -1,5 +1,4 @@
 #include "my_graphics_view.hpp"
-#include "resizable_rect.hpp"
 
 MyGraphicsView::MyGraphicsView(QWidget *parent)
     : QGraphicsView(parent),
@@ -13,11 +12,13 @@ MyGraphicsView::~MyGraphicsView() {
 }
 
 bool MyGraphicsView::loadImage(const QString &fileName) {
-    m_originalImg.load(fileName);
-    if (m_originalImg.isNull()) {
+    QImage loadedImage;
+    if (!loadedImage.load(fileName)) {
         return false;
     }
 
+    finishCrop();
+    m_originalImg = loadedImage;
     m_transformedImg = m_originalImg;
     
     m_scene->clear();
@@ -61,11 +62,49 @@ void MyGraphicsView::flipImage(bool horizontal) {
     m_scene->setSceneRect(m_imgItem->boundingRect());
 }
 
-void MyGraphicsView::cropImage() {
-    if (m_transformedImg.isNull()) {
+bool MyGraphicsView::startCropImage() {
+    if (!m_imgItem || m_transformedImg.isNull()) {
+        return false;
+    }
+    if (m_cropRect) {
+        return true;
+    }
+
+    const QRectF imageBounds = m_imgItem->boundingRect();
+    const qreal insetX = imageBounds.width() * 0.1;
+    const qreal insetY = imageBounds.height() * 0.1;
+    QRectF selection = imageBounds.adjusted(insetX, insetY, -insetX, -insetY);
+    if (selection.isEmpty()) {
+        selection = imageBounds;
+    }
+    m_cropRect = new ResizableRect(selection, m_imgItem);
+    return true;
+}
+
+void MyGraphicsView::applyCrop() {
+    if (!m_cropRect || !m_imgItem || m_transformedImg.isNull()) {
+        finishCrop();
         return;
     }
-    ResizableRect *rect = new ResizableRect(m_imgItem->boundingRect(), m_imgItem);
-    m_scene->addItem(rect);
-    return; // FIXME: Placeholder for future implementation
+
+    const QRect cropArea = m_cropRect->mapRectToItem(
+        m_imgItem, m_cropRect->rect()).toAlignedRect().intersected(
+            m_transformedImg.rect());
+    if (!cropArea.isEmpty()) {
+        m_transformedImg = m_transformedImg.copy(cropArea);
+
+        m_imgItem->setPixmap(QPixmap::fromImage(m_transformedImg));
+        m_scene->setSceneRect(m_imgItem->boundingRect());
+    }
+
+    finishCrop();
+}
+
+void MyGraphicsView::rejectCrop() {
+    finishCrop();
+}
+
+void MyGraphicsView::finishCrop() {
+    delete m_cropRect;
+    m_cropRect = nullptr;
 }
