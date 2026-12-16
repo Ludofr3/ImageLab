@@ -1,6 +1,17 @@
 #include "my_tool_bar.hpp"
 
-MyToolBar::MyToolBar(MyGraphicsView *view, QWidget *parent) : QToolBar(tr("Toolbar"), parent)
+MyToolBar::MyToolBar(QWidget *parent)
+    : QToolBar(parent)
+{
+}
+
+MyToolBar::MyToolBar(MyGraphicsView *view, QWidget *parent)
+    : QToolBar(tr("Toolbar"), parent)
+{
+    addViewActions(view);
+}
+
+void MyToolBar::addViewActions(MyGraphicsView *view)
 {
     QAction *rotateLeftAction = addAction(QIcon(":icons/rotate-left.svg"), tr("Rotate Left"));
     connect(rotateLeftAction, &QAction::triggered, view, [view]() {
@@ -27,5 +38,3 @@ MyToolBar::MyToolBar(MyGraphicsView *view, QWidget *parent) : QToolBar(tr("Toolb
         emit cropRequested();
     });
 }
-
-MyToolBar::~MyToolBar() {}      

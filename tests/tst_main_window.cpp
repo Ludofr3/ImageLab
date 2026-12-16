@@ -11,6 +11,38 @@ class MainWindowTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void designerCreatesSinglePromotedViewAndToolbar()
+    {
+        MainWindow window;
+
+        QCOMPARE(window.findChildren<QGraphicsView *>().size(), 1);
+        QCOMPARE(window.findChildren<MyToolBar *>().size(), 1);
+        QVERIFY(window.findChild<QAction *>("actionImport"));
+        QVERIFY(window.findChild<QAction *>("actionRotateLeft"));
+    }
+
+    void designerRotateActionTransformsDisplayedImage()
+    {
+        QTemporaryDir dir;
+        const QString path = TestTools::createImage(dir, "input.png", QSize(2, 3));
+        QVERIFY(!path.isEmpty());
+
+        MainWindow window;
+        auto *view = static_cast<MyGraphicsView *>(
+            window.findChild<QGraphicsView *>("graphicsView"));
+        QVERIFY(view);
+        QVERIFY(view->loadImage(path));
+
+        auto *rotateLeft = window.findChild<QAction *>("actionRotateLeft");
+        QVERIFY(rotateLeft);
+        rotateLeft->trigger();
+
+        auto *pixmap = qgraphicsitem_cast<QGraphicsPixmapItem *>(
+            view->scene()->items().first());
+        QVERIFY(pixmap);
+        QCOMPARE(pixmap->pixmap().size(), QSize(3, 2));
+    }
+
     void cropControlsAppearAtBottomOfMainWindow()
     {
         QTemporaryDir dir;
@@ -19,7 +51,10 @@ private slots:
 
         MainWindow window;
         window.resize(500, 400);
-        QVERIFY(static_cast<MyGraphicsView *>(window.centralWidget())->loadImage(path));
+        auto *view = static_cast<MyGraphicsView *>(
+            window.findChild<QGraphicsView *>("graphicsView"));
+        QVERIFY(view);
+        QVERIFY(view->loadImage(path));
         window.show();
 
         auto *toolbar = window.findChild<MyToolBar *>();

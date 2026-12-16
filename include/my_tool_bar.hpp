@@ -8,10 +8,13 @@
 class MyToolBar : public QToolBar {
     Q_OBJECT
 public:
+    explicit MyToolBar(QWidget *parent = nullptr);
     explicit MyToolBar(MyGraphicsView *view, QWidget *parent = nullptr);
-    ~MyToolBar();
+    ~MyToolBar() override = default;
 
 signals:
     void cropRequested();
 
+private:
+    void addViewActions(MyGraphicsView *view);
 };

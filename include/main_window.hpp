@@ -6,6 +6,11 @@
 #include "my_menu.hpp"
 #include "my_tool_bar.hpp"
 
+namespace Ui {
+class MainWindow;
+}
+
+class CropPanel;
 class QWidget;
 
 class MainWindow : public QMainWindow {
@@ -23,10 +28,8 @@ private slots:
   void onCropRequested();
 
 private:
-  MyGraphicsView *view;
-  MyMenu *m_menu;
-  MyToolBar *toolbar;
-  QWidget *m_cropControls;
+  Ui::MainWindow *ui;
+  CropPanel *m_cropControls;
   QString m_currentFilePath;
   QString originalFilePath;
 

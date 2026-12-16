@@ -1,72 +1,69 @@
 #include "main_window.hpp"
-#include "my_menu.hpp"
+#include "crop_panel.hpp"
+#include "ui_main_window.h"
 
-#include <QMenuBar>
-#include <QStatusBar>
-#include <QDialogButtonBox>
-#include <QHBoxLayout>
 #include <QFileDialog>
 #include <QDir>
 #include <QPushButton>
-#include <QWidget>
-
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
+    : QMainWindow(parent),
+      ui(new Ui::MainWindow)
 {
-    view = new MyGraphicsView(this);
-    setCentralWidget(view);
+    ui->setupUi(this);
 
-    m_menu = new MyMenu(this);
-    menuBar()->addMenu(m_menu);
-   
-    connect(m_menu, &MyMenu::importRequested,
+    connect(ui->actionImport, &QAction::triggered,
         this, &MainWindow::importFile);
-
-    connect(m_menu, &MyMenu::saveAsRequested,
+    connect(ui->actionSaveAs, &QAction::triggered,
         this, &MainWindow::saveAs);
-    
-    connect(m_menu, &MyMenu::saveRequested,
+    connect(ui->actionSave, &QAction::triggered,
         this, &MainWindow::save);
-    
-    toolbar = new MyToolBar(view, this);
-    addToolBar(toolbar);
+    connect(ui->actionExit, &QAction::triggered,
+        this, &QWidget::close);
 
-    connect(toolbar, &MyToolBar::cropRequested,
+    connect(ui->actionRotateLeft, &QAction::triggered, this,
+        [this] { ui->graphicsView->rotateImage(-90); });
+    connect(ui->actionRotateRight, &QAction::triggered, this,
+        [this] { ui->graphicsView->rotateImage(90); });
+    connect(ui->actionFlipHorizontal, &QAction::triggered, this,
+        [this] { ui->graphicsView->flipImage(true); });
+    connect(ui->actionFlipVertical, &QAction::triggered, this,
+        [this] { ui->graphicsView->flipImage(false); });
+    connect(ui->actionCrop, &QAction::triggered,
+        ui->toolBar, &MyToolBar::cropRequested);
+    connect(ui->toolBar, &MyToolBar::cropRequested,
         this, &MainWindow::onCropRequested);
 
-    m_cropControls = new QWidget(statusBar());
-    m_cropControls->setObjectName("cropControls");
-    auto *cropLayout = new QHBoxLayout(m_cropControls);
-    cropLayout->setContentsMargins(6, 0, 6, 0);
-    cropLayout->addStretch();
-    auto *cropButtons = new QDialogButtonBox(
-        QDialogButtonBox::Apply | QDialogButtonBox::Cancel, m_cropControls);
-    cropLayout->addWidget(cropButtons);
-    statusBar()->addWidget(m_cropControls, 1);
+    m_cropControls = new CropPanel(ui->statusbar);
+    ui->statusbar->addWidget(m_cropControls, 1);
     m_cropControls->hide();
 
-    connect(cropButtons->button(QDialogButtonBox::Apply), &QPushButton::clicked,
+    connect(m_cropControls->applyButton(), &QPushButton::clicked,
         this, [this] {
-            view->applyCrop();
+            ui->graphicsView->applyCrop();
             finishCropUi();
         });
-    connect(cropButtons->button(QDialogButtonBox::Cancel), &QPushButton::clicked,
+    connect(m_cropControls->cancelButton(), &QPushButton::clicked,
         this, [this] {
-            view->rejectCrop();
+            ui->graphicsView->rejectCrop();
             finishCropUi();
         });
 
-    statusBar()->showMessage("Ready");
-  }
+    ui->statusbar->showMessage(tr("Ready"));
+}
 
-MainWindow::~MainWindow() {}
+MainWindow::~MainWindow()
+{
+    delete ui;
+}
 
 bool MainWindow::importFile() {
-  originalFilePath = QFileDialog::getOpenFileName(this, tr("Open Image"), QDir::homePath() + "/Downloads", tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
+  originalFilePath = QFileDialog::getOpenFileName(
+      this, tr("Open Image"), QDir::homePath() + "/Downloads",
+      tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
 
   if (!originalFilePath.isEmpty()) {
-    const bool loaded = view->loadImage(originalFilePath);
+    const bool loaded = ui->graphicsView->loadImage(originalFilePath);
     if (loaded) {
         finishCropUi();
     }
@@ -76,11 +73,13 @@ bool MainWindow::importFile() {
 }
 
 bool MainWindow::saveAs() {
-    QString fileName = QFileDialog::getSaveFileName(this, tr("Save Image"), originalFilePath, tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
+    QString fileName = QFileDialog::getSaveFileName(
+        this, tr("Save Image"), originalFilePath,
+        tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
 
     if (!fileName.isEmpty()) {
         m_currentFilePath = fileName;
-        return view->saveAs(fileName);
+        return ui->graphicsView->saveAs(fileName);
     }
     return false;
 }
@@ -89,18 +88,18 @@ bool MainWindow::save() {
     if (m_currentFilePath.isEmpty()) {
         return saveAs();
     } else {
-        return view->saveAs(m_currentFilePath);
+        return ui->graphicsView->saveAs(m_currentFilePath);
     }
 }
 
 void MainWindow::onCropRequested() {
-    if (view->startCropImage()) {
-        statusBar()->clearMessage();
+    if (ui->graphicsView->startCropImage()) {
+        ui->statusbar->clearMessage();
         m_cropControls->show();
     }
 }
 
 void MainWindow::finishCropUi() {
     m_cropControls->hide();
-    statusBar()->showMessage("Ready");
+    ui->statusbar->showMessage(tr("Ready"));
 }

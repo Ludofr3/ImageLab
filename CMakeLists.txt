@@ -12,20 +12,27 @@ set(CMAKE_AUTORCC ON)
 find_package(Qt6 REQUIRED COMPONENTS Widgets Gui)
 
 qt_standard_project_setup()
-qt_add_executable(imagelab 
+
+set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/ui")
+
+qt_add_executable(imagelab
   src/main.cpp
   src/main_window.cpp
+  src/crop_panel.cpp
   src/label_image.cpp
   src/my_graphics_view.cpp
   src/my_menu.cpp
   src/my_tool_bar.cpp
-  
+
   include/main_window.hpp
+  include/crop_panel.hpp
   include/label_image.hpp
   include/my_graphics_view.hpp
   include/my_menu.hpp
   include/my_tool_bar.hpp
   include/resizable_rect.hpp
+  ui/main_window.ui
+  ui/crop_panel.ui
 )
 
 target_include_directories(imagelab PRIVATE include)
@@ -73,13 +80,18 @@ if(BUILD_TESTING)
     add_imagelab_test(tst_main_window
         tests/tst_main_window.cpp
         src/main_window.cpp
+        src/crop_panel.cpp
         src/my_graphics_view.cpp
         src/my_menu.cpp
         src/my_tool_bar.cpp
         include/main_window.hpp
+        include/crop_panel.hpp
         include/my_graphics_view.hpp
         include/my_menu.hpp
         include/my_tool_bar.hpp
+        ui/main_window.ui
+        ui/crop_panel.ui
+        ressources/editor.qrc
     )
 
     add_imagelab_test(tst_menu
