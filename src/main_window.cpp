@@ -33,6 +33,7 @@ MainWindow::MainWindow(QWidget *parent)
         ui->toolBar, &MyToolBar::cropRequested);
     connect(ui->toolBar, &MyToolBar::cropRequested,
         this, &MainWindow::onCropRequested);
+    addToolBar(Qt::RightToolBarArea, ui->toolBar);
 
     m_cropControls = new CropPanel(ui->statusbar);
     ui->statusbar->addWidget(m_cropControls, 1);
