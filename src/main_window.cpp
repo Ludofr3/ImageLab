@@ -1,10 +1,11 @@
 #include "main_window.hpp"
 #include "crop_panel.hpp"
+#include "my_menu.hpp"
+#include "my_tool_bar.hpp"
 #include "ui_main_window.h"
 
 #include <QFileDialog>
 #include <QDir>
-#include <QPushButton>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
@@ -12,39 +13,32 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    connect(ui->actionImport, &QAction::triggered,
+    auto *fileMenu = new MyMenu(this);
+    menuBar()->addMenu(fileMenu);
+    connect(fileMenu, &MyMenu::importRequested,
         this, &MainWindow::importFile);
-    connect(ui->actionSaveAs, &QAction::triggered,
+    connect(fileMenu, &MyMenu::saveAsRequested,
         this, &MainWindow::saveAs);
-    connect(ui->actionSave, &QAction::triggered,
+    connect(fileMenu, &MyMenu::saveRequested,
         this, &MainWindow::save);
-    connect(ui->actionExit, &QAction::triggered,
+    connect(fileMenu, &MyMenu::exitRequested,
         this, &QWidget::close);
 
-    connect(ui->actionRotateLeft, &QAction::triggered, this,
-        [this] { ui->graphicsView->rotateImage(-90); });
-    connect(ui->actionRotateRight, &QAction::triggered, this,
-        [this] { ui->graphicsView->rotateImage(90); });
-    connect(ui->actionFlipHorizontal, &QAction::triggered, this,
-        [this] { ui->graphicsView->flipImage(true); });
-    connect(ui->actionFlipVertical, &QAction::triggered, this,
-        [this] { ui->graphicsView->flipImage(false); });
-    connect(ui->actionCrop, &QAction::triggered,
-        ui->toolBar, &MyToolBar::cropRequested);
-    connect(ui->toolBar, &MyToolBar::cropRequested,
+    auto *toolBar = new MyToolBar(ui->graphicsView, this);
+    addToolBar(Qt::RightToolBarArea, toolBar);
+    connect(toolBar, &MyToolBar::cropRequested,
         this, &MainWindow::onCropRequested);
-    addToolBar(Qt::RightToolBarArea, ui->toolBar);
 
     m_cropControls = new CropPanel(ui->statusbar);
     ui->statusbar->addWidget(m_cropControls, 1);
     m_cropControls->hide();
 
-    connect(m_cropControls->applyButton(), &QPushButton::clicked,
+    connect(m_cropControls, &CropPanel::applyRequested,
         this, [this] {
             ui->graphicsView->applyCrop();
             finishCropUi();
         });
-    connect(m_cropControls->cancelButton(), &QPushButton::clicked,
+    connect(m_cropControls, &CropPanel::cancelRequested,
         this, [this] {
             ui->graphicsView->rejectCrop();
             finishCropUi();

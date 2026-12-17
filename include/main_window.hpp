@@ -1,10 +1,7 @@
 #pragma once
 
 #include <QMainWindow>
-
-#include "my_graphics_view.hpp"
-#include "my_menu.hpp"
-#include "my_tool_bar.hpp"
+#include <QString>
 
 namespace Ui {
 class MainWindow;

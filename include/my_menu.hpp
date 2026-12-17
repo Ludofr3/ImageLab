@@ -12,4 +12,5 @@ signals:
   void importRequested();
   void saveAsRequested();
   void saveRequested();
+  void exitRequested();
 };

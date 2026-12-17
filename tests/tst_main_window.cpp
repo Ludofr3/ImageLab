@@ -1,17 +1,21 @@
 #include <QtTest>
 #include <QDialogButtonBox>
+#include <QGraphicsPixmapItem>
+#include <QGraphicsView>
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTemporaryDir>
 
 #include "main_window.hpp"
+#include "my_graphics_view.hpp"
+#include "my_tool_bar.hpp"
 #include "tools/image_test_utils.hpp"
 
 class MainWindowTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void designerCreatesSinglePromotedViewAndToolbar()
+    void mainWindowCreatesSingleViewAndToolbar()
     {
         MainWindow window;
 

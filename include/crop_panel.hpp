@@ -15,8 +15,9 @@ public:
     explicit CropPanel(QWidget *parent = nullptr);
     ~CropPanel() override;
 
-    QPushButton *applyButton() const;
-    QPushButton *cancelButton() const;
+signals:
+    void applyRequested();
+    void cancelRequested();
 
 private:
     Ui::CropPanel *ui;

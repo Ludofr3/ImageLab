@@ -1,24 +1,32 @@
 #include "my_menu.hpp"
 
-MyMenu::MyMenu(QWidget *parent) : QMenu(tr("&Fichier"), parent)
+MyMenu::MyMenu(QWidget *parent) : QMenu(tr("&File"), parent)
 {
-    QAction *importAction = this->addAction("&Import");
-    connect(importAction, &QAction::triggered, this, [this] { emit importRequested(); });
-    importAction->setShortcut(QKeySequence::Open); //NOTE - Ctrl + O
-    
-    QAction *saveAsAction = this->addAction("&Save as");
-    connect(saveAsAction, &QAction::triggered, this, [this] { emit saveAsRequested(); });
-    saveAsAction->setShortcut(QKeySequence::SaveAs); //NOTE - Ctrl + Shift + S
-    
-    QAction *saveAction = this->addAction("&Save");
-    connect(saveAction, &QAction::triggered, this, [this] { emit saveRequested(); });
-    saveAction->setShortcut(QKeySequence::Save); //NOTE - Ctrl + S
+    QAction *importAction = addAction(tr("&Import"));
+    importAction->setObjectName("actionImport");
+    importAction->setShortcut(QKeySequence::Open);
+    connect(importAction, &QAction::triggered,
+        this, &MyMenu::importRequested);
 
-    QAction *exitAction = this->addAction("&Exit");
-    connect(exitAction, &QAction::triggered, parent, &QWidget::close);
-    exitAction->setShortcut(QKeySequence::Quit); //NOTE - Ctrl + Q
+    QAction *saveAsAction = addAction(tr("Save &as"));
+    saveAsAction->setObjectName("actionSaveAs");
+    saveAsAction->setShortcut(QKeySequence::SaveAs);
+    connect(saveAsAction, &QAction::triggered,
+        this, &MyMenu::saveAsRequested);
 
+    QAction *saveAction = addAction(tr("&Save"));
+    saveAction->setObjectName("actionSave");
+    saveAction->setShortcut(QKeySequence::Save);
+    connect(saveAction, &QAction::triggered,
+        this, &MyMenu::saveRequested);
 
+    addSeparator();
+
+    QAction *exitAction = addAction(tr("E&xit"));
+    exitAction->setObjectName("actionExit");
+    exitAction->setShortcut(QKeySequence::Quit);
+    connect(exitAction, &QAction::triggered,
+        this, &MyMenu::exitRequested);
 }
 
-MyMenu::~MyMenu() {}
+MyMenu::~MyMenu() = default;
