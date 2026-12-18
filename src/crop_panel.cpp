@@ -12,12 +12,17 @@ CropPanel::CropPanel(QWidget *parent)
     ui->setupUi(this);
     setObjectName("cropControls");
 
-    connect(ui->cropButtonBox->button(QDialogButtonBox::Apply),
-        &QPushButton::clicked,
-        this, &CropPanel::applyRequested);
-    connect(ui->cropButtonBox->button(QDialogButtonBox::Cancel),
-        &QPushButton::clicked,
-        this, &CropPanel::cancelRequested);
+    auto *applyButton = ui->cropButtonBox->button(QDialogButtonBox::Apply);
+    auto *cancelButton = ui->cropButtonBox->button(QDialogButtonBox::Cancel);
+ 
+    if (applyButton) {
+        connect(applyButton, &QPushButton::clicked,
+                this, &CropPanel::applyRequested);
+    }
+    if (cancelButton) {
+        connect(cancelButton, &QPushButton::clicked,
+                this, &CropPanel::cancelRequested);
+    }
 }
 
 CropPanel::~CropPanel()

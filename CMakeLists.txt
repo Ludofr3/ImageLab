@@ -19,18 +19,17 @@ qt_add_executable(imagelab
   src/main.cpp
   src/main_window.cpp
   src/crop_panel.cpp
-  src/label_image.cpp
   src/my_graphics_view.cpp
   src/my_menu.cpp
   src/my_tool_bar.cpp
 
   include/main_window.hpp
   include/crop_panel.hpp
-  include/label_image.hpp
   include/my_graphics_view.hpp
   include/my_menu.hpp
   include/my_tool_bar.hpp
   include/resizable_rect.hpp
+
   ui/main_window.ui
   ui/crop_panel.ui
 )
@@ -77,6 +76,17 @@ if(BUILD_TESTING)
         include/my_graphics_view.hpp
     )
 
+    add_imagelab_test(tst_editor
+        tests/tst_editor.cpp
+        src/my_graphics_view.cpp
+        src/my_menu.cpp
+        src/my_tool_bar.cpp
+        include/my_graphics_view.hpp
+        include/my_menu.hpp
+        include/my_tool_bar.hpp
+        ressources/editor.qrc
+    )
+
     add_imagelab_test(tst_main_window
         tests/tst_main_window.cpp
         src/main_window.cpp
@@ -106,6 +116,7 @@ if(BUILD_TESTING)
         src/my_graphics_view.cpp
         include/my_tool_bar.hpp
         include/my_graphics_view.hpp
+        ressources/editor.qrc
     )
 endif()
 

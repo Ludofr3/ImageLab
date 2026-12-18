@@ -40,17 +40,17 @@ configure_and_build() {
 }
 
 run_app() {
-  configure_and_build "$BUILD_DIR"
+  configure_and_build "$BUILD_DIR" -DBUILD_TESTING=OFF
   exec "$BUILD_DIR/imagelab"
 }
 
 build_app() {
-  configure_and_build "$BUILD_DIR"
+  configure_and_build "$BUILD_DIR" -DBUILD_TESTING=OFF
 }
 
 debug_app() {
   command -v gdb >/dev/null 2>&1 || fail "gdb est requis pour l'action debug."
-  configure_and_build "$DEBUG_BUILD_DIR" -DCMAKE_BUILD_TYPE=Debug
+  configure_and_build "$DEBUG_BUILD_DIR" -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=OFF
   exec gdb --args "$DEBUG_BUILD_DIR/imagelab"
 }
 

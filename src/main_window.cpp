@@ -6,6 +6,7 @@
 
 #include <QFileDialog>
 #include <QDir>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
@@ -55,14 +56,19 @@ MainWindow::~MainWindow()
 bool MainWindow::importFile() {
   originalFilePath = QFileDialog::getOpenFileName(
       this, tr("Open Image"), QDir::homePath() + "/Downloads",
-      tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
+      tr("Image (*.png *.jpg *.bmp *.jpeg)")); //FIXME - Add SVG and RAW support
 
   if (!originalFilePath.isEmpty()) {
-    const bool loaded = ui->graphicsView->loadImage(originalFilePath);
-    if (loaded) {
-        finishCropUi();
+    if (!ui->graphicsView->loadImage(originalFilePath)) {
+        QMessageBox::warning(
+            this,
+            tr("Importation Error"),
+            tr("Failed to load the image. Please check the file format and try again.")
+        );
+        return false;
     }
-    return loaded;
+    finishCropUi();
+    return true;
   }
   return false;
 }
@@ -70,12 +76,25 @@ bool MainWindow::importFile() {
 bool MainWindow::saveAs() {
     QString fileName = QFileDialog::getSaveFileName(
         this, tr("Save Image"), originalFilePath,
-        tr("Image (*.png *.jpg *.bmp *.jpeg *.svg)"));
+        tr("Image (*.png *.jpg *.bmp *.jpeg)")); //FIXME - Add SVG and RAW support
 
     if (!fileName.isEmpty()) {
         m_currentFilePath = fileName;
-        return ui->graphicsView->saveAs(fileName);
+        if (!ui->graphicsView->saveAs(fileName)) {
+            QMessageBox::warning(
+                this,
+                tr("Save Image"),
+                tr("Failed to save the image. Please check the file format and try again.")
+            );
+            return false;
+        }
+        return true;
     }
+    QMessageBox::information(
+        this,
+        tr("Save Image"),
+        tr("No file name specified. The image was not saved.")
+    );
     return false;
 }
 

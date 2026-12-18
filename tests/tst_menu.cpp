@@ -2,6 +2,7 @@
 #include <QSignalSpy>
 
 #include "my_menu.hpp"
+#include "my_graphics_view.hpp"
 
 class MenuTest : public QObject {
     Q_OBJECT
@@ -15,8 +16,10 @@ private slots:
         QVERIFY(spy.isValid());
         QVERIFY(!menu.actions().isEmpty());
 
-        // FIXME: This test assumes that the first action is Import. If the order of actions changes, this test will fail.
-        menu.actions().first()->trigger();
+        auto *importAction = menu.findChild<QAction *>(QStringLiteral("actionImport"));
+
+        QVERIFY(importAction);
+        importAction->trigger();
 
         QCOMPARE(spy.count(), 1);
     }
