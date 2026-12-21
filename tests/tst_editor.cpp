@@ -3,9 +3,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
-#include "my_graphics_view.hpp"
-#include "my_menu.hpp"
-#include "my_tool_bar.hpp"
+#include "image_view/my_graphics_view.hpp"
 
 class EditorTest : public QObject
 {

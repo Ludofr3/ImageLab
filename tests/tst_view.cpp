@@ -3,7 +3,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
-#include "my_graphics_view.hpp"
+#include "image_view/my_graphics_view.hpp"
 #include "tools/image_test_utils.hpp"
 
 class ViewTest : public QObject {

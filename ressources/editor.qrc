@@ -7,5 +7,28 @@
         <file alias="flip-horizontal.svg">icons/phosphor/flip-horizontal.svg</file>
         <file alias="import.svg">icons/phosphor/arrow-line-down.svg</file>
         <file alias="export.svg">icons/phosphor/arrow-line-up.svg</file>
+        <file alias="arrows-in-simple.svg">icons/phosphor/arrows-in-simple.svg</file>
+        <file alias="arrows-out-line-horizontal.svg">icons/phosphor/arrows-out-line-horizontal.svg</file>
+        <file alias="arrows-out-simple.svg">icons/phosphor/arrows-out-simple.svg</file>
+        <file alias="clock-counter-clockwise.svg">icons/phosphor/clock-counter-clockwise.svg</file>
+        <file alias="eraser.svg">icons/phosphor/eraser.svg</file>
+        <file alias="eye-slash.svg">icons/phosphor/eye-slash.svg</file>
+        <file alias="eye.svg">icons/phosphor/eye.svg</file>
+        <file alias="eyedropper-sample.svg">icons/phosphor/eyedropper-sample.svg</file>
+        <file alias="eyedropper.svg">icons/phosphor/eyedropper.svg</file>
+        <file alias="intersect.svg">icons/phosphor/intersect.svg</file>
+        <file alias="list-bullets.svg">icons/phosphor/list-bullets.svg</file>
+        <file alias="minus-circle.svg">icons/phosphor/minus-circle.svg</file>
+        <file alias="minus.svg">icons/phosphor/minus.svg</file>
+        <file alias="pencil-simple.svg">icons/phosphor/pencil-simple.svg</file>
+        <file alias="perspective.svg">icons/phosphor/perspective.svg</file>
+        <file alias="plus-circle.svg">icons/phosphor/plus-circle.svg</file>
+        <file alias="plus.svg">icons/phosphor/plus.svg</file>
+        <file alias="tag.svg">icons/phosphor/tag.svg</file>
+        <file alias="info.svg">icons/phosphor/info.svg</file>
+        <file alias="arrow-u-up-left.svg">icons/phosphor/arrow-u-up-left.svg</file>
+        <file alias="arrow-u-up-right.svg">icons/phosphor/arrow-u-up-right.svg</file>
+        <file alias="floppy-disk.svg">icons/phosphor/floppy-disk.svg</file>
+        <file alias="x.svg">icons/phosphor/x.svg</file>
     </qresource>
 </RCC>
